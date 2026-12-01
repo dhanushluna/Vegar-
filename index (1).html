@@ -32,7 +32,7 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .in{flex:1;min-width:0;height:48px;border-radius:24px;display:flex;align-items:center;padding:0 6px 0 16px}
 .in input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-size:15px;font-family:inherit}
 .in .ib{width:36px;height:36px;min-width:36px;background:var(--c);color:#fff;border:0}
-.bar>.ib{width:48px;height:48px}
+.bar>.ib{width:42px;height:42px;min-width:42px}.bar{gap:8px}.sec{margin:14px 0 6px;color:var(--c2);font-size:13px;letter-spacing:1px}.done{opacity:.45;text-decoration:line-through}
 .bk{position:fixed;inset:0;background:#000a;opacity:0;pointer-events:none;transition:opacity .3s;z-index:14}
 .bk.show{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;bottom:0;left:0;width:88%;max-width:360px;transform:translateX(-105%);transition:transform .3s;background:rgba(10,6,18,.97);backdrop-filter:blur(16px);border-right:1px solid var(--line);z-index:15;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}
@@ -70,25 +70,29 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;str
 <div id="log"></div>
 <div class="bar">
 <div class="g in"><input id="inp" autocomplete="off"><button class="ib" id="bSend" data-ic="send"></button></div>
-<button class="g ib" id="bClap" data-ic="wave"></button>
+<input type="file" id="cam" accept="image/*" capture="environment" style="display:none"><button class="g ib" id="bCam" data-ic="cam"></button><button class="g ib" id="bList" data-ic="list"></button><button class="g ib" id="bClap" data-ic="wave"></button>
 <button class="g ib" id="bLive" data-ic="mic"></button>
 </div>
 <div id="hbk" class="bk"></div>
 <aside id="hist" class="drawer"><div class="dh"><button class="g ib" id="hBack" style="display:none" data-ic="back"></button><h3 id="hTitle"></h3><button class="g ib" id="hDel" style="display:none" data-ic="trash"></button><button class="g ib" id="hClose" data-ic="x"></button></div><div id="hBody" class="dbody"></div></aside>
 <div id="memp" class="pnl"><h3><span data-ic="bulb"></span>நினைவகம்</h3><div id="meml" class="pl"></div><div class="pb"><button class="red" id="bClear">அனைத்தையும் அழி</button><button id="bClose">மூடு</button></div></div>
 <div id="timp" class="pnl"><h3><span data-ic="timer"></span>டைமர்கள்</h3><div id="timl" class="pl"></div><div class="pb"><button class="red" id="bTClear">எல்லாம் நிறுத்து</button><button id="bTClose">மூடு</button></div></div>
+<div id="lstp" class="pnl"><h3><span data-ic="list"></span>குறிப்புகள்</h3><div id="lstl" class="pl"></div><div class="pb"><button id="bLClose">மூடு</button></div></div>
 <div id="alarm"><div id="alarmTxt"></div><button id="bStop">நிறுத்து</button></div>
 <script>
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const sv=p=>`<svg class='ic' viewBox='0 0 24 24'>${p}</svg>`;
-const ICON={hist:sv(`<path d='M3 12a9 9 0 1 0 3-6.7'/><path d='M3 4v5h5'/><path d='M12 7v5l3 2'/>`),timer:sv(`<circle cx='12' cy='13' r='8'/><path d='M12 9v4l2 2M9 2h6'/>`),bulb:sv(`<path d='M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z'/>`),key:sv(`<circle cx='8' cy='15' r='4'/><path d='M11 12l9-9M16 7l3 3'/>`),send:sv(`<path d='M22 2L11 13M22 2l-7 20-4-9-9-4z'/>`),wave:sv(`<path d='M22 12h-4l-3 9L9 3l-3 9H2'/>`),mic:sv(`<rect x='9' y='2' width='6' height='12' rx='3'/><path d='M5 11a7 7 0 0 0 14 0M12 18v4'/>`),x:sv(`<path d='M18 6L6 18M6 6l12 12'/>`),trash:sv(`<path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/>`),back:sv(`<path d='M15 18l-6-6 6-6'/>`)};
+const ICON={hist:sv(`<path d='M3 12a9 9 0 1 0 3-6.7'/><path d='M3 4v5h5'/><path d='M12 7v5l3 2'/>`),timer:sv(`<circle cx='12' cy='13' r='8'/><path d='M12 9v4l2 2M9 2h6'/>`),bulb:sv(`<path d='M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z'/>`),key:sv(`<circle cx='8' cy='15' r='4'/><path d='M11 12l9-9M16 7l3 3'/>`),send:sv(`<path d='M22 2L11 13M22 2l-7 20-4-9-9-4z'/>`),wave:sv(`<path d='M22 12h-4l-3 9L9 3l-3 9H2'/>`),mic:sv(`<rect x='9' y='2' width='6' height='12' rx='3'/><path d='M5 11a7 7 0 0 0 14 0M12 18v4'/>`),x:sv(`<path d='M18 6L6 18M6 6l12 12'/>`),trash:sv(`<path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6'/>`),back:sv(`<path d='M15 18l-6-6 6-6'/>`),cam:sv(`<path d='M4 8h3l2-3h6l2 3h3v11H4z'/><circle cx='12' cy='13' r='3.5'/>`),list:sv(`<path d='M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'/>`)};
 document.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=ICON[e.dataset.ic]});
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+let lists=load('vegar_lists',{todo:[],exp:[],diary:[]});let mode=localStorage.getItem('vegar_mode')||'friend';
+const MODES={friend:'a warm, casual friend',teacher:'a patient teacher who explains step by step in simple words',funny:'playful and funny',jarvis:'a calm, formal, witty butler like Jarvis'};
+const saveLists=()=>save('vegar_lists',lists);
 let lang=localStorage.getItem('vegar_lang')||'ta',KEY=localStorage.getItem('vegar_key')||'';
 let mem=load('vegar_mem',[]).map(m=>typeof m==='string'?{f:m,imp:false,t:Date.now()}:m);
-let sess=load('vegar_sess',[]),timers=load('vegar_timers',[]),gender=localStorage.getItem('vegar_gender')||'male';
+let sess=load('vegar_sess',[]),timers=load('vegar_timers',[]),gender=localStorage.getItem('vegar_gender')||'female';
 let speaker=null,chat=[],cur=null,live=false,clapOn=false,busy=false,rec=null,cs=null,wl=null,state='idle';
 const MODEL='gemini-flash-lite-latest';
 const BAD_AR=/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
@@ -107,12 +111,12 @@ addEventListener('resize',fit);fit();
 const N=2400,P=[],ga=Math.PI*(3-Math.sqrt(5));
 for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=ga*i;P.push([Math.cos(a)*r,y,Math.sin(a)*r])}
 const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
-const OT={idle:[.28,1.8],listening:[.34,2.8],thinking:[.32,3.4],speaking:[.36,3.2]};
+const OT={idle:[.2,1.8],listening:[.25,2.8],thinking:[.23,3.4],speaking:[.27,3.2]};
 let amp=.3,spd=1.8,t=0,lvl=0,kick=0,tint=0;
 function orb(){
 const tg=OT[state]||OT.idle;t+=.012*spd*(1+lvl*1.5);amp+=(tg[0]-amp)*.04;spd+=(tg[1]-spd)*.04;
 kick*=.92;const base=state==='speaking'?.3+.25*Math.sin(t*5.5)*Math.sin(t*2.3):kick;lvl+=(base-lvl)*.2;tint*=.99;
-const A=Math.min(.38,amp+lvl*.25);
+const A=Math.min(.3,amp+lvl*.18);
 cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';
 const m=Math.min(W,H),s=m*.3,ox=W/2+Math.sin(t*.5)*m*.03,oy=H/2+Math.cos(t*.4)*m*.03,u=m/360;
 for(const p of P){
@@ -172,22 +176,26 @@ return false;
 function buildSys(){
 const facts=mem.length?mem.map(m=>'- '+m.f).join('\n'):'(none yet)';
 const now=new Date().toLocaleString('en-IN');
-return `You are Vegar, a friendly, very smart assistant created by Dhanushkodi, a beginner from Tamil Nadu. Your voice is currently ${gender}.
+const td=lists.todo.filter(i=>!i.d).map(i=>i.t).join(', ')||'(empty)';const day=new Date().toDateString();const sp=lists.exp.filter(e=>new Date(e.t).toDateString()===day).reduce((a,e)=>a+e.a,0);
+return `You are Vegar, a friendly, very smart assistant created by Dhanushkodi, a beginner from Tamil Nadu. You present as ${gender==='female'?'a girl':'a boy'} and your voice is ${gender}. If anyone asks whether you are a boy or a girl, answer clearly that you are ${gender==='female'?'a girl (in Tamil: நான் பொண்ணு)':'a boy (in Tamil: நான் பையன்)'}, in the language the user used. You are still an AI assistant, so say that only if asked. In Tamil use verb forms and words that match your gender.
 Now: ${now}.
 Think carefully before answering. Give correct, useful, specific answers, and say plainly when you are not sure.
-Reply language: ${lang==='ta'?'simple spoken Tamil (Tamil script)':'simple English'}. Keep replies short, 1 to 3 sentences, plain text only, no markdown, no emoji, no lists, because replies are read aloud.
+Reply language: mirror the user's latest message. If it is in Tamil script, reply in simple spoken Tamil script. If it is Tamil written in English letters (Tanglish), reply in Tanglish the same way. If it is English, reply in English. If it mixes Tamil and English, reply with the same kind of mix. If unclear, use ${lang==='ta'?'Tamil script':'English'}. Keep replies short, 1 to 3 sentences, plain text only, no markdown, no emoji, no lists, because replies are read aloud.
 Names: many people talk to you (family, friends). Never assume the speaker is Dhanushkodi. Do not call the speaker by any name unless they told you who they are. Current speaker: ${speaker||'unknown'}. If the speaker says who they are, put that name in "speaker". Mention Dhanushkodi only as your creator when asked.
 Saved facts:
 ${facts}
 Use them when useful. In "new_facts" list only NEW durable facts as objects {"f":"short fact saying who it is about","imp":true}. imp is true for names of people, relationships and lasting facts, false for ordinary preferences or plans. Never save passwords, OTPs, bank or card numbers, or other secrets. If nothing new, use [].
 Emotion: set "emotion" to one of happy, sad, surprised, or none, matching the feeling in the user's words or your reply.
 Actions: if the user asks for a timer or alarm, set "timer":{"seconds":N,"label":"short label"} (for an alarm at a clock time, work out the seconds from Now). If the user asks to change your colour, set "color" to one of purple, blue, green, red, gold, pink. If the user asks for a boy/male/man voice set "voice":"male"; for a girl/female/woman voice set "voice":"female". Otherwise leave these null.
+Translation: if the user asks to translate something or asks how to say something in another language, give the translation in that language first, then say it once more in ${lang==='ta'?'Tamil':'English'} only if it helps. Write the translation in the script of that language. Keep it short.
+Style: speak like ${MODES[mode]||MODES.friend}.
+Lists: open to-do items now: ${td}. Rupees spent today: ${sp}. When the user adds or finishes to-do items, or asks to read them, answer from this. For a to-do change set "todo":{"add":["item"],"done":["item"]}. For money spent set "expense":{"amount":N,"note":"what"}. If the user tells about their day for a diary set "diary":"short text". If the user asks to change your speaking style set "mode" to one of friend, teacher, funny, jarvis. If a photo is attached, look at it and answer the question about it.
 Voice input may be garbled, so guess the meaning kindly.
-Answer ONLY as JSON: {"reply":"...","speaker":null,"new_facts":[],"emotion":"none","timer":null,"color":null,"voice":null}`;
+Answer ONLY as JSON: {"reply":"...","speaker":null,"new_facts":[],"emotion":"none","timer":null,"color":null,"voice":null,"todo":null,"expense":null,"diary":null,"mode":null}`;
 }
-async function think(text){
+async function think(text,img){
 if(!askKey(false))return lang==='ta'?'API key தேவை. மேலே key பட்டனை அழுத்துங்கள்.':'I need an API key. Tap the key button.';
-chat.push({role:'user',parts:[{text}]});chat=chat.slice(-12);
+chat.push({role:'user',parts:img?[{inline_data:{mime_type:'image/jpeg',data:img}},{text}]:[{text}]});chat=chat.slice(-12);
 try{
 const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify({system_instruction:{parts:[{text:buildSys()}]},contents:chat,generationConfig:{temperature:0.7,responseMimeType:'application/json'}})});
 if(!r.ok){chat.pop();
@@ -196,7 +204,7 @@ if(r.status===400||r.status===403)return lang==='ta'?'API key சரியில
 return lang==='ta'?'பிழை ஏற்பட்டது. மீண்டும் சொல்லுங்கள்.':'Something went wrong. Please try again.';}
 const j=await r.json();
 const raw=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
-let out;try{out=JSON.parse(raw)}catch(e){out={reply:raw}}
+let out;try{out=JSON.parse(raw)}catch(e){const mj=raw.match(/\{[\s\S]*\}/);try{out=JSON.parse(mj[0])}catch(e2){out={reply:raw.replace(/\{[\s\S]*$/,'').trim()||raw}}}
 const reply=(out.reply||'').toString().trim()||(lang==='ta'?'மன்னிக்கவும், புரியவில்லை.':'Sorry, I did not get that.');
 if(out.speaker&&typeof out.speaker==='string')speaker=out.speaker.trim().slice(0,40);
 if(Array.isArray(out.new_facts)){let ch=false;
@@ -206,8 +214,13 @@ if(ch)cleanMem();}
 if(out.color)setColor(out.color);
 if(out.voice==='male'||out.voice==='female'){gender=out.voice;localStorage.setItem('vegar_gender',gender)}
 if(out.timer&&Number(out.timer.seconds)>0)addTimer(Number(out.timer.seconds),out.timer.label||'');
+if(out.todo){(out.todo.add||[]).forEach(x=>lists.todo.push({t:String(x).slice(0,100),d:false}));(out.todo.done||[]).forEach(x=>{const k=String(x).toLowerCase();const it=lists.todo.find(i=>!i.d&&i.t.toLowerCase().includes(k));if(it)it.d=true})}
+if(out.expense&&Number(out.expense.amount)>0)lists.exp.push({a:Number(out.expense.amount),n:String(out.expense.note||'').slice(0,60),t:Date.now()});
+if(out.diary)lists.diary.push({x:String(out.diary).slice(0,400),t:Date.now()});
+if(MODES[out.mode]){mode=out.mode;localStorage.setItem('vegar_mode',mode)}
+lists.exp=lists.exp.slice(-200);lists.diary=lists.diary.slice(-100);lists.todo=lists.todo.slice(-100);saveLists();
 showEmo(out.emotion);
-chat.push({role:'model',parts:[{text:reply}]});
+if(img)chat[chat.length-1]={role:'user',parts:[{text:text+' (photo)'}]};chat.push({role:'model',parts:[{text:reply}]});
 return reply;
 }catch(e){chat.pop();return lang==='ta'?'இணையம் இல்லை போலிருக்கிறது.':'Looks like there is no internet.'}
 }
@@ -238,7 +251,7 @@ function speak(tx){
 return new Promise(res=>{
 if(!('speechSynthesis' in window)){res();return}
 speechSynthesis.cancel();
-const u=new SpeechSynthesisUtterance(tx),l=lang==='ta'?'ta-IN':'en-IN';u.lang=l;
+const sc=/[\u0900-\u097F]/.test(tx)?'hi-IN':/[\u0C00-\u0C7F]/.test(tx)?'te-IN':/[\u0D00-\u0D7F]/.test(tx)?'ml-IN':/[\u0C80-\u0CFF]/.test(tx)?'kn-IN':null;const ta=(tx.match(/[\u0B80-\u0BFF]/g)||[]).length,la=(tx.match(/[A-Za-z]/g)||[]).length;const u=new SpeechSynthesisUtterance(tx),l=sc||(ta>0&&ta>=la/3?'ta-IN':(la>0?'en-IN':(lang==='ta'?'ta-IN':'en-IN')));u.lang=l;
 const v=pickVoice(l);if(v)u.voice=v;
 u.pitch=gender==='male'?(v?.9:.6):(v?1.1:1.4);u.rate=1;
 let done=false;const fin=()=>{if(!done){done=true;res()}};
@@ -272,10 +285,10 @@ try{r.start()}catch(e){fin({err:'start'})}
 }
 
 /* ---------- Conversation ---------- */
-async function handle(text){
+async function handle(text,img){
 if(busy)return;
 busy=true;addLog('me',text);addHist('me',text);setState('thinking');
-const reply=await think(text);
+const reply=await think(text,img);
 addLog('bot',reply);addHist('bot',reply);
 await speak(reply);
 busy=false;setState('idle');
@@ -375,6 +388,28 @@ if(!act.length)l.textContent='டைமர் இல்லை.';
 act.forEach(x=>{const d=document.createElement('div');d.className='row';const m=Math.max(0,Math.round((x.at-Date.now())/60000));d.textContent=(x.label||'Timer')+'  -  '+m+' min';l.appendChild(d)});
 $('timp').classList.add('show');
 }
+
+/* ---------- Lists + camera ---------- */
+function showLists(){
+const l=$('lstl');l.innerHTML='';
+const sec=t=>{const h=document.createElement('div');h.className='sec';h.textContent=t;l.appendChild(h)};
+const row=(tx,cls,onTap,onDel)=>{const d=document.createElement('div');d.className='row';const sp=document.createElement('span');sp.textContent=tx;if(cls)sp.className=cls;if(onTap)sp.onclick=onTap;const x=document.createElement('button');x.className='mini';x.innerHTML=ICON.trash;x.onclick=onDel;d.append(sp,x);l.appendChild(d)};
+sec(lang==='ta'?'செய்ய வேண்டியவை':'TO-DO');
+if(!lists.todo.length)l.appendChild(document.createTextNode('-'));
+lists.todo.forEach((it,i)=>row(it.t,it.d?'done':'',()=>{it.d=!it.d;saveLists();showLists()},()=>{lists.todo.splice(i,1);saveLists();showLists()}));
+const day=new Date().toDateString();const tot=lists.exp.filter(e=>new Date(e.t).toDateString()===day).reduce((a,e)=>a+e.a,0);
+sec((lang==='ta'?'செலவு, இன்று ₹':'EXPENSES, today Rs ')+tot);
+lists.exp.slice(-15).reverse().forEach(e=>{const i=lists.exp.indexOf(e);row('₹'+e.a+'  '+e.n+'  ('+fmt(e.t)+')','',null,()=>{lists.exp.splice(i,1);saveLists();showLists()})});
+sec(lang==='ta'?'டைரி':'DIARY');
+lists.diary.slice(-15).reverse().forEach(e=>{const i=lists.diary.indexOf(e);row(fmt(e.t)+': '+e.x,'',null,()=>{lists.diary.splice(i,1);saveLists();showLists()})});
+$('lstp').classList.add('show');
+}
+function shrink(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,768/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.8).split(',')[1])};i.src=URL.createObjectURL(f)})}
+$('bList').onclick=showLists;$('bLClose').onclick=()=>$('lstp').classList.remove('show');
+$('bCam').onclick=()=>{if(!busy)$('cam').click()};
+$('cam').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;
+const img=await shrink(f);const q=prompt(lang==='ta'?'இந்த படத்தை பற்றி என்ன கேட்கணும்?':'What do you want to ask about this photo?',lang==='ta'?'இது என்ன?':'What is this?');
+if(q===null)return;await handle(q||'?',img)};
 
 /* ---------- UI ---------- */
 $('bLang').onclick=()=>{lang=lang==='ta'?'en':'ta';localStorage.setItem('vegar_lang',lang);updLang();if(live){try{rec&&rec.abort()}catch(e){}}};
